@@ -57,7 +57,3 @@ Buka `http://127.0.0.1:8765/` di Chrome atau Edge.
 │   └── .gitkeep         # File JSON hasil filter diabaikan oleh .gitignore
 └── server.py            # Server HTTP lokal (127.0.0.1)
 ```
-
-## Privasi
-
-File `Linimasa.json`, `Timeline.json`, dan `data/*.json` secara bawaan masuk dalam `.gitignore` agar riwayat lokasi pribadi tidak ikut terunggah ke repositori Git.
