@@ -57,3 +57,7 @@ Buka `http://127.0.0.1:8765/` di Chrome atau Edge.
 │   └── .gitkeep         # File JSON hasil filter diabaikan oleh .gitignore
 └── server.py            # Server HTTP lokal (127.0.0.1)
 ```
+
+## Lisensi
+
+Proyek ini menggunakan [MIT License](LICENSE).
