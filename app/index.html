@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linimasa 2026 Studio — Peta 9:16</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e0e11'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffffff'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230A84FF'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>Linimasa 2026 Studio</h1>
+      <span class="edition-tag">2026</span>
+    </div>
+    <p class="privacy-pill">100% Lokal · Presisi Kurva 5 m · 9:16</p>
+  </header>
+
+  <main class="studio-layout">
+    <section class="stage" aria-label="Pratinjau animasi 9:16">
+      <div class="canvas-frame">
+        <canvas
+          id="recap-canvas"
+          width="1080"
+          height="1920"
+          aria-label="Animasi peta perjalanan Linimasa 2026 rasio 9 banding 16"
+        ></canvas>
+        <div id="tile-overlay" class="tile-overlay" hidden>
+          <p id="tile-overlay-text" class="tile-overlay-text">Menyiapkan peta satelit...</p>
+          <progress id="tile-overlay-progress" value="0" max="100"></progress>
+        </div>
+      </div>
+
+      <div class="transport" role="group" aria-label="Kontrol pemutaran">
+        <button id="btn-play" class="btn-transport btn-transport-primary" type="button" aria-label="Putar animasi">
+          Putar
+        </button>
+        <button id="btn-restart" class="btn-transport" type="button" aria-label="Ulang dari awal">
+          Ulang
+        </button>
+        <div class="scrubber-wrap">
+          <label for="scrubber" class="visually-hidden">Posisi waktu animasi</label>
+          <input id="scrubber" type="range" min="0" max="1000" value="0" step="1">
+          <div class="time-row">
+            <span id="time-readout" aria-live="off">00:00 / 00:30</span>
+            <span id="date-readout" aria-live="off">Memuat data...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="controls" aria-label="Pengaturan studio dan ekspor video">
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <section class="panel" aria-labelledby="heading-stats">
+        <h2 id="heading-stats">Ringkasan 2026</h2>
+        <dl class="stats-grid">
+          <div class="stat-card">
+            <dt>Total Jarak</dt>
+            <dd id="stat-distance">—</dd>
+          </div>
+          <div class="stat-card">
+            <dt>Perjalanan</dt>
+            <dd id="stat-trips">—</dd>
+          </div>
+          <div class="stat-card">
+            <dt>Hari Aktif</dt>
+            <dd id="stat-days">—</dd>
+          </div>
+          <div class="stat-card">
+            <dt>Terjauh</dt>
+            <dd id="stat-longest">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-labelledby="heading-export">
+        <h2 id="heading-export">Ekspor Video 9:16</h2>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="select-resolution">Resolusi</label>
+            <select id="select-resolution">
+              <option value="1080x1920" selected>1080 × 1920</option>
+              <option value="720x1280">720 × 1280</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="select-fps">Frame Rate</label>
+            <select id="select-fps">
+              <option value="60" selected>60 FPS (Halus)</option>
+              <option value="30">30 FPS (Ringan)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="export-actions">
+          <button id="btn-export" class="btn-export" type="button" disabled>
+            Rekam &amp; Unduh Video 9:16
+          </button>
+          <button id="btn-cancel-export" class="btn-secondary" type="button" hidden>
+            Batal
+          </button>
+          <button id="btn-snapshot" class="btn-secondary" type="button" disabled>
+            Simpan PNG
+          </button>
+        </div>
+
+        <div id="export-progress-wrap" class="export-progress-wrap" hidden>
+          <progress id="export-progress" value="0" max="100"></progress>
+          <p id="export-status-text" class="hint-text" aria-live="polite"></p>
+        </div>
+        <p id="codec-hint" class="hint-text">Format otomatis: MP4 (jika didukung browser) atau WebM.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="heading-style">
+        <h2 id="heading-style">Gaya Peta &amp; Tampilan</h2>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="select-theme">Tema Warna</label>
+            <select id="select-theme">
+              <option value="apple" selected>Apple Maps</option>
+              <option value="gmaps">Google Maps</option>
+              <option value="strava">Strava / Outdoor</option>
+              <option value="coral">Coral &amp; Teal</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="select-color-by">Pewarnaan Rute</label>
+            <select id="select-color-by">
+              <option value="mode" selected>Sesuai Moda</option>
+              <option value="trip">Variasi Per Trip</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="select-basemap">Gaya Peta</label>
+            <select id="select-basemap">
+              <option value="satellite" selected>Satelit (Apple/GMaps)</option>
+              <option value="maps_light">Peta Standar (Terang)</option>
+              <option value="hybrid">Satelit + Label Esri</option>
+              <option value="dark">Peta Gelap (Dark Mode)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="select-camera">Mode Kamera</label>
+            <select id="select-camera">
+              <option value="dynamic" selected>Auto-Zoom Otomatis</option>
+              <option value="city">Fokus Bandung</option>
+              <option value="region">Seluruh Wilayah</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="select-duration">Durasi Video</label>
+            <select id="select-duration">
+              <option value="15">15 detik</option>
+              <option value="30" selected>30 detik</option>
+              <option value="45">45 detik</option>
+              <option value="60">60 detik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field filter-month-row">
+          <label for="select-month">Filter Bulan</label>
+          <select id="select-month">
+            <option value="all" selected>Full Tahun 2026</option>
+            <option value="1">Januari 2026</option>
+            <option value="2">Februari 2026</option>
+            <option value="3">Maret 2026</option>
+            <option value="4">April 2026</option>
+            <option value="5">Mei 2026</option>
+            <option value="6">Juni 2026</option>
+            <option value="7">Juli 2026</option>
+            <option value="8">Agustus 2026</option>
+            <option value="9">September 2026</option>
+            <option value="10">Oktober 2026</option>
+            <option value="11">November 2026</option>
+            <option value="12">Desember 2026</option>
+          </select>
+        </div>
+
+        <div class="mode-legend-block">
+          <h3>Legenda Warna Moda</h3>
+          <ul id="mode-legend" class="mode-legend" aria-label="Legenda warna dan jarak per moda transportasi"></ul>
+        </div>
+
+        <div class="toggles-list">
+          <label class="toggle-item">
+            <input id="chk-badges" type="checkbox" checked>
+            <span>Badge Jarak (+X km)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-hud" type="checkbox" checked>
+            <span>HUD Tanggal &amp; Rel Bulan</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-city-labels" type="checkbox" checked>
+            <span>Label Kota Peta</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-privacy" type="checkbox" disabled>
+            <span>Privasi TikTok: Blur Rumah/Kantor (350m)</span>
+          </label>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-glow">Tebal Garis Rute</label>
+            <span id="glow-value">100%</span>
+          </div>
+          <input id="slider-glow" type="range" min="70" max="150" value="100" step="5">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-opacity">Opasitas Jejak</label>
+            <span id="opacity-value">90%</span>
+          </div>
+          <input id="slider-opacity" type="range" min="35" max="100" value="90" step="5">
+        </div>
+      </section>
+
+      <details class="panel details-panel">
+        <summary>Audit Akurasi Data (100% Presisi)</summary>
+        <div class="details-body">
+          <dl class="audit-list">
+            <div class="audit-row">
+              <dt>Total Trip Terverifikasi</dt>
+              <dd id="audit-total-trips">—</dd>
+            </div>
+            <div class="audit-row">
+              <dt>Jarak Loop Dikoreksi</dt>
+              <dd id="audit-loop-km">—</dd>
+            </div>
+            <div class="audit-row">
+              <dt>Rute GPS Dipulihkan</dt>
+              <dd id="audit-recovered">—</dd>
+            </div>
+            <div class="audit-row">
+              <dt>Garis Loncat Dihapus</dt>
+              <dd id="audit-chords">—</dd>
+            </div>
+            <div class="audit-row">
+              <dt>Titik RawSignals Digabung</dt>
+              <dd id="audit-raw-pts">—</dd>
+            </div>
+            <div class="audit-row">
+              <dt>Presisi Kurva</dt>
+              <dd id="audit-tolerance">—</dd>
+            </div>
+          </dl>
+        </div>
+      </details>
+
+      <details class="panel details-panel">
+        <summary>Judul &amp; Sumber Data Lokal</summary>
+        <div class="details-body">
+          <div class="field">
+            <label for="input-title">Judul Recap</label>
+            <input id="input-title" type="text" maxlength="32" value="2026 Recap">
+          </div>
+          <div class="field">
+            <label for="input-subtitle">Subjudul</label>
+            <input id="input-subtitle" type="text" maxlength="40" value="Linimasa Perjalanan">
+          </div>
+          <div class="field">
+            <label for="input-watermark">Watermark Pojok Kiri</label>
+            <input id="input-watermark" type="text" maxlength="32" value="@khairudinfahmi">
+          </div>
+
+          <div class="field">
+            <h3>Muat File Timeline.json Lain (Lokal)</h3>
+            <label id="dropzone" class="dropzone" for="file-input">
+              <span class="dropzone-title">Tarik &amp; lepas file .json di sini</span>
+              <span class="dropzone-sub">atau klik untuk memilih (maks. 100 MB, diproses privat di browser)</span>
+              <input id="file-input" class="visually-hidden" type="file" accept=".json,application/json">
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <p class="shortcut-hint">Pintasan: <kbd>Spasi</kbd> Putar/Jeda · <kbd>R</kbd> Ulang</p>
+    </aside>
+  </main>
+</body>
+</html>

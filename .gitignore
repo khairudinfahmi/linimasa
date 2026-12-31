@@ -1,0 +1,11 @@
+# Personal Google Maps Timeline exports (keep raw & filtered GPS history local)
+Linimasa.json
+Timeline.json
+*.timeline.json
+data/*.json
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
